@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="theme-color" content="#222222">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Contador">
+
+  <link rel="manifest" href="manifest.json">
+
+  <title>Contador de Tabacos</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+      display: flex;
+      justify-content: center;
+    }
+
+    main {
+      width: min(520px, 92vw);
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    #contador {
+      font-size: 96px;
+      font-weight: 700;
+      margin: 20px 0 28px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 22px 42px;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #222;
+      color: white;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .historico {
+      margin-top: 48px;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .historico h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .dia {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 4px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .dia:last-child {
+      border-bottom: 0;
+    }
+
+    .vazio {
+      color: #777;
+      text-align: center;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main>
+
+    <div id="contador">0</div>
+
+    <button id="botao">
+      Fumei um
+    </button>
+
+    <section class="historico">
+
+      <h2>Histórico diário</h2>
+
+      <div id="historico"></div>
+
+    </section>
+
+  </main>
+
+  <script>
+
+    const CHAVE = "contador-tabacos-historico";
+
+    function obterData() {
+      return new Date().toLocaleDateString("pt-BR");
+    }
+
+    let historico =
+      JSON.parse(localStorage.getItem(CHAVE) || "{}");
+
+
+    function atualizar() {
+
+      const data = obterData();
+
+      const contador =
+        historico[data] || 0;
+
+      document.getElementById("contador")
+        .textContent = contador;
+
+
+      const entradas =
+        Object.entries(historico).reverse();
+
+
+      const area =
+        document.getElementById("historico");
+
+
+      if (entradas.length === 0) {
+
+        area.innerHTML =
+          '<div class="vazio">Nenhum registro ainda.</div>';
+
+        return;
+      }
+
+
+      area.innerHTML =
+        entradas.map(([data, quantidade]) => {
+
+          return `
+            <div class="dia">
+              <span>${data}</span>
+              <strong>${quantidade}</strong>
+            </div>
+          `;
+
+        }).join("");
+
+    }
+
+
+    document
+      .getElementById("botao")
+      .addEventListener("click", function() {
+
+        const data = obterData();
+
+        historico[data] =
+          (historico[data] || 0) + 1;
+
+        localStorage.setItem(
+          CHAVE,
+          JSON.stringify(historico)
+        );
+
+        atualizar();
+
+      });
+
+
+    atualizar();
+
+
+    // Verifica se mudou o dia
+    // mesmo que o aplicativo fique aberto.
+    setInterval(atualizar, 60000);
+
+
+    // Ativa o funcionamento como aplicativo.
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener("load", function() {
+
+        navigator.serviceWorker.register("sw.js");
+
+      });
+
+    }
+
+  </script>
+
+</body>
+</html>
